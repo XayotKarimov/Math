@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login + Biznes Dashboard (Responsive)</title>
+  <style>
+    :root{
+      --bg:#0d0d0d; --card:#111316; --muted:#9aa6b2; --accent:#00c2ff;
+      --primary:#007BFF; --accent2:#00ffcc; --glass: rgba(255,255,255,0.04);
+      --maxWidth:1100px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, "SF Pro Display", Arial, sans-serif;
+      background: linear-gradient(180deg,#061018,var(--bg));
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+    }
+
+    /* ---------- COMMON LAYOUT ---------- */
+    .center-wrap{
+      max-width: var(--maxWidth);
+      margin: 20px auto;
+      padding: 16px;
+    }
+
+    /* ---------- LOGIN ---------- */
+    .login-overlay {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height: calc(100vh - 40px);
+    }
+    .login-box{
+      width:360px;
+      max-width:calc(100% - 32px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 10px 40px rgba(0,0,0,0.6);
+      text-align:center;
+      backdrop-filter: blur(6px);
+    }
+    .login-box h2{margin:0 0 12px 0}
+    .field{width:100%;padding:10px;border-radius:8px;border:none;background:#0b1220;color:inherit;margin:8px 0}
+    .btn{display:inline-block;width:100%;padding:10px;border-radius:8px;border:none;background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .hidden{display:none}
+
+    /* ---------- HEADER ---------- */
+    header.app-header{
+      background: linear-gradient(90deg,var(--primary), var(--accent2));
+      padding:18px;
+      border-radius:12px;
+      color:#fff;
+      text-align:center;
+      font-weight:700;
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);
+    }
+
+    /* ---------- DASHBOARD LAYOUT ---------- */
+    .layout{
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:18px;
+      align-items:start;
+      margin-top:18px;
+    }
+
+    /* Left column (main) */
+    .main-card{
+      background:var(--card);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    /* Right column (sidebar/contacts) */
+    .side-card{
+      background:var(--card);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    /* ---------- CIRCLES ---------- */
+    .circle-stats{
+      display:flex;
+      gap:20px;
+      justify-content:flex-start;
+      flex-wrap:wrap;
+    }
+    .circle{
+      width:140px;height:140px;position:relative;
+      flex:0 0 140px;
+    }
+    .circle svg{transform:rotate(-90deg);width:140px;height:140px}
+    .circle circle{fill:none;stroke-width:10;stroke-linecap:round}
+    .circle .bg{stroke:#222}
+    .circle .value{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+    .circle .value h3{margin:0;font-size:14px}
+    .circle .value p{margin:6px 0 0;font-weight:700}
+
+    /* ---------- DETAILS ---------- */
+    .details{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+    .details .chip{background:var(--bg);padding:10px 14px;border-radius:10px;min-width:120px;text-align:center}
+
+    /* ---------- CONTACTS ---------- */
+    .contacts{display:flex;flex-direction:column;gap:10px}
+    .contact{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .left{display:flex;gap:12px;align-items:center}
+    .avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .c-info{display:flex;flex-direction:column}
+    .c-name{font-weight:700}
+    .c-phone{font-size:13px;color:var(--muted)}
+
+    .contact .actions{display:flex;gap:8px;align-items:center}
+
+    /* ---------- FOOTER ---------- */
+    .footer{
+      margin-top:18px;padding:14px;border-radius:12px;background:linear-gradient(90deg,var(--primary),#ff00cc);text-align:center;color:#fff
+    }
+    .socials{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+    .socials a{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.08);text-decoration:none;color:#fff}
+
+    /* ---------- RESPONSIVE MEDIA QUERIES ---------- */
+
+    /* Tablet-ish: stack side under main */
+    @media (max-width: 900px) {
+      .layout{grid-template-columns: 1fr}
+      .circle{width:120px;height:120px;flex:0 0 120px}
+      .circle svg{width:120px;height:120px}
+      .login-box{width:360px}
+      .side-card{order:2}
+    }
+
+    /* Mobile: smaller elements, center content */
+    @media (max-width: 600px) {
+      .center-wrap{padding:12px}
+      header.app-header{font-size:18px;padding:14px;border-radius:10px}
+      .login-box{width:100%;padding:16px}
+      .circle{width:110px;height:110px;flex:0 0 110px}
+      .circle svg{width:110px;height:110px}
+      .details .chip{min-width:100px;padding:8px}
+      .side-card{padding:12px}
+      .main-card{padding:12px}
+      .contacts .contact{padding:8px}
+      .avatar{width:40px;height:40px}
+    }
+
+    /* Very small phones: single column circles */
+    @media (max-width: 420px) {
+      .circle-stats{justify-content:center;gap:12px}
+      .circle{width:100px;height:100px;flex:0 0 100px}
+      .circle svg{width:100px;height:100px}
+      .field{padding:9px}
+      .btn{padding:10px}
+      .socials a{padding:6px 10px;font-size:13px}
+    }
+
+    /* Accessibility: reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      .circle .progress{transition:none!important}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginPage" class="login-overlay">
+    <div class="login-box">
+      <h2>Kirish</h2>
+      <div id="step1">
+        <input class="field" type="text" id="phone" placeholder="Telefon raqam (998901234567)">
+        <button class="btn" onclick="sendCode()">SMS yuborish</button>
+      </div>
+      <div id="step2" class="hidden">
+        <p style="margin:6px 0;color:var(--muted)">Telefon raqamga kod yuborildi (demo)</p>
+        <input class="field" type="text" id="code" placeholder="SMS kodni kiriting">
+        <button class="btn" onclick="checkCode()">Kirish</button>
+        <button class="ghost" style="margin-top:8px" onclick="resetLogin()">Orqaga</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD (hidden until login) -->
+  <div id="dashboard" class="center-wrap hidden">
+    <header class="app-header">📊 Biznes Dashboard</header>
+
+    <div class="layout">
+      <!-- MAIN -->
+      <div class="main-card">
+        <h3 style="margin-top:0">Statistika</h3>
+
+        <div class="circle-stats" id="circleStats">
+          <div class="circle">
+            <svg><circle class="bg" cx="70" cy="70" r="60"></circle>
+              <circle class="progress" id="mallarProgress" cx="70" cy="70" r="60" stroke="#0099ff"></circle>
+            </svg>
+            <div class="value"><h3>Mallar</h3><p id="mallarPercent">0%</p></div>
+          </div>
+
+          <div class="circle">
+            <svg><circle class="bg" cx="70" cy="70" r="60"></circle>
+              <circle class="progress" id="xizmatProgress" cx="70" cy="70" r="60" stroke="#ffaa00"></circle>
+            </svg>
+            <div class="value"><h3>Xizmatchilar</h3><p id="xizmatPercent">0%</p></div>
+          </div>
+
+          <div class="circle">
+            <svg><circle class="bg" cx="70" cy="70" r="60"></circle>
+              <circle class="progress" id="zararProgress" cx="70" cy="70" r="60" stroke="#ff3333"></circle>
+            </svg>
+            <div class="value"><h3>Zarar</h3><p id="zararPercent">0%</p></div>
+          </div>
+        </div>
+
+        <div class="details" aria-hidden="false" style="margin-top:14px">
+          <div class="chip">📦 Mallar: <div id="mallar" style="font-weight:700;margin-top:6px">$0</div></div>
+          <div class="chip">🧑‍🔧 Xizmatchilar: <div id="xizmatchilar" style="font-weight:700;margin-top:6px">$0</div></div>
+          <div class="chip">⚠️ Zarar: <div id="zarar" style="font-weight:700;margin-top:6px">$0</div></div>
+        </div>
+
+        <section style="margin-top:18px">
+          <h4 style="margin:6px 0">Qisqacha ma'lumot</h4>
+          <p class="muted" style="color:var(--muted)">Bu demo dashboard. Siz real ma'lumotlarni backend orqali ulab, JS ichidagi demo qiymatlarni dinamik qilishiz mumkin.</p>
+        </section>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="side-card">
+        <h3 style="margin-top:0">Kontaktlar</h3>
+        <div class="contacts" id="contactsList"></div>
+
+        <div style="margin-top:12px">
+          <h4 style="margin:6px 0">Qoʻshimcha</h4>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input id="newName" class="field" placeholder="Ism (masalan: Sotuvchi)"/>
+            <input id="newPhone" class="field" placeholder="+998901112233"/>
+            <div style="display:flex;gap:8px">
+              <button id="addContactBtn" class="btn" style="flex:1">Qo'shish</button>
+              <button id="clearContacts" class="ghost" style="flex:0 0 90px">Tozalash</button>
+            </div>
+            <div style="font-size:13px;color:var(--muted)">Ustiga bosilganda Telegram ochishga harakat qilinadi, aks holda SMS ochiladi.</div>
+          </div>
+        </div>
+
+        <div class="footer" style="margin-top:14px">
+          <div id="myPhoneFooter">📱 Sizning raqam: —</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer" style="margin-top:18px">
+      <div>📅 Biznes 2025-yilda boshlangan | 💰 Sof foyda: $4500</div>
+      <div class="socials" style="margin-top:10px">
+        <a href="https://t.me/yourusername" target="_blank">🔗 Telegram</a>
+        <a href="https://instagram.com/yourusername" target="_blank">📸 Instagram</a>
+        <a href="tel:+998901234567">📞 Qo‘ng‘iroq</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ======= LOGIN DEMO ======= */
+    let realCode = "";
+    function sendCode(){
+      const phone = document.getElementById('phone').value.trim();
+      if(!phone){ alert('Telefon raqamni kiriting!'); return; }
+      realCode = Math.floor(1000 + Math.random()*9000).toString();
+      alert('Demo kod: ' + realCode + ' (aslida SMS yuborilishi kerak)');
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+    }
+    function checkCode(){
+      const code = document.getElementById('code').value.trim();
+      if(code === realCode){
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        initDashboard();
+        initContacts();
+      } else alert('Kod noto\'g\'ri!');
+    }
+    function resetLogin(){
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+    }
+
+    /* ======= DASHBOARD LOGIC ======= */
+    function initDashboard(){
+      let mallar = 3000, xizmatchilar = 2000, zarar = 500;
+      let expenses = mallar + xizmatchilar + zarar;
+      let mallarPercent = Math.round((mallar / expenses) * 100);
+      let xizmatPercent = Math.round((xizmatchilar / expenses) * 100);
+      let zararPercent = Math.round((zarar / expenses) * 100);
+
+      const radius = 60;
+      const circumference = 2 * Math.PI * radius;
+
+      function setProgress(id, percent){
+        const circle = document.getElementById(id);
+        circle.setAttribute('stroke-dasharray', circumference);
+        circle.setAttribute('stroke-dashoffset', circumference - percent/100 * circumference);
+      }
+
+      setProgress('mallarProgress', mallarPercent);
+      setProgress('xizmatProgress', xizmatPercent);
+      setProgress('zararProgress', zararPercent);
+
+      document.getElementById('mallarPercent').innerText = mallarPercent + '%';
+      document.getElementById('xizmatPercent').innerText = xizmatPercent + '%';
+      document.getElementById('zararPercent').innerText = zararPercent + '%';
+
+      document.getElementById('mallar').innerText = '$' + mallar;
+      document.getElementById('xizmatchilar').innerText = '$' + xizmatchilar;
+      document.getElementById('zarar').innerText = '$' + zarar;
+    }
+
+    /* ======= CONTACTS LOGIC ======= */
+    let contacts = [
+      {id:1,name:'Admin',phone:'+998901112233',tg:'admin_user'},
+      {id:2,name:'Sotuvchi',phone:'+998902223344',tg:'sotuvchi'},
+      {id:3,name:'Dehqon',phone:'+998903334455',tg:''},
+    ];
+    const contactsList = () => document.getElementById('contactsList');
+
+    function renderContacts(){
+      const list = contactsList();
+      list.innerHTML = '';
+      contacts.forEach(c=>{
+        const div = document.createElement('div');
+        div.className = 'contact';
+        div.innerHTML = `
+          <div class="left">
+            <div class="avatar">${(c.name||'??').slice(0,2).toUpperCase()}</div>
+            <div class="c-info">
+              <div class="c-name">${c.name}</div>
+              <div class="c-phone">${c.phone}${c.tg?(' • @'+c.tg):''}</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="ghost" onclick="editContact(${c.id})">✎</button>
+            <button class="ghost" onclick="removeContact(${c.id})">🚫</button>
+            <button class="btn" onclick="contactClick(${c.id})" style="padding:6px 10px">Chat</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function initContacts(){
+      renderContacts();
+      document.getElementById('addContactBtn').onclick = ()=> {
+        const name = document.getElementById('newName').value.trim();
+        const phone = document.getElementById('newPhone').value.trim();
+        if(!name || !phone){ alert('Ism va telefon kiriting'); return; }
+        const id = Date.now();
+        contacts.push({id,name,phone,tg:''});
+        document.getElementById('newName').value='';
+        document.getElementById('newPhone').value='';
+        renderContacts();
+      };
+      document.getElementById('clearContacts').onclick = ()=> {
+        if(confirm('Kontaktlarni o\'chirib tashlaysizmi?')){ contacts = []; renderContacts(); }
+      };
+    }
+
+    function editContact(id){
+      const c = contacts.find(x=>x.id===id);
+      if(!c) return;
+      const nn = prompt('Ismni o\'zgartiring', c.name);
+      if(nn === null) return;
+      const pp = prompt('Telefonni o\'zgartiring', c.phone);
+      if(pp === null) return;
+      c.name = nn.trim() || c.name;
+      c.phone = pp.trim() || c.phone;
+      renderContacts();
+    }
+    function removeContact(id){
+      if(!confirm('Kontaktni o\'chirasizmi?')) return;
+      contacts = contacts.filter(x=>x.id!==id);
+      renderContacts();
+    }
+
+    // Try open Telegram, fallback to SMS
+    function contactClick(id){
+      const c = contacts.find(x=>x.id===id);
+      if(!c) return;
+      if(c.tg){
+        // try tg:// then https
+        const tgProto = 'tg://resolve?domain=' + encodeURIComponent(c.tg);
+        const tgWeb = 'https://t.me/' + encodeURIComponent(c.tg);
+        tryOpenWithFallback(tgProto, tgWeb, ()=>{ openSMS(c.phone); });
+      } else {
+        openSMS(c.phone);
+      }
+    }
+    function openSMS(phone){
+      window.location.href = 'sms:' + phone;
+    }
+    function tryOpenWithFallback(protocolLink, webFallback, finalFallback){
+      const newWin = window.open(protocolLink, '_blank');
+      setTimeout(()=>{
+        if(newWin === null){
+          window.open(webFallback, '_blank');
+          setTimeout(()=>{ if(finalFallback) finalFallback(); },600);
+        } else {
+          try{ newWin.close(); }catch(e){}
+          window.open(webFallback, '_blank');
+          setTimeout(()=>{ if(finalFallback) finalFallback(); },800);
+        }
+      },700);
+    }
+
+    // load saved phone if any (demo)
+    (function(){
+      const saved = localStorage.getItem('my_phone');
+      if(saved) document.getElementById('myPhoneFooter').innerText = '📱 Sizning raqam: ' + saved;
+      else document.getElementById('myPhoneFooter').innerText = '📱 Sizning raqam: —';
+    })();
+  </script>
+  <style>
+    /* ---------- RESPONSIVE MEDIA QUERIES ---------- */
+
+/* Tablet-ish: stack side under main */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .circle {
+    width: 120px;
+    height: 120px;
+    flex: 0 0 120px;
+  }
+  .circle svg {
+    width: 120px;
+    height: 120px;
+  }
+  .login-box {
+    width: 360px;
+  }
+  .side-card {
+    order: 2;
+  }
+}
+
+/* Mobile: smaller elements, center content */
+@media (max-width: 600px) {
+  .center-wrap {
+    padding: 12px;
+  }
+  header.app-header {
+    font-size: 18px;
+    padding: 14px;
+    border-radius: 10px;
+  }
+  .login-box {
+    width: 100%;
+    padding: 16px;
+  }
+  .circle {
+    width: 110px;
+    height: 110px;
+    flex: 0 0 110px;
+  }
+  .circle svg {
+    width: 110px;
+    height: 110px;
+  }
+  .details .chip {
+    min-width: 100px;
+    padding: 8px;
+  }
+  .side-card {
+    padding: 12px;
+  }
+  .main-card {
+    padding: 12px;
+  }
+  .contacts .contact {
+    padding: 8px;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Very small phones: single column circles */
+@media (max-width: 420px) {
+  .circle-stats {
+    justify-content: center;
+    gap: 12px;
+  }
+  .circle {
+    width: 100px;
+    height: 100px;
+    flex: 0 0 100px;
+  }
+  .circle svg {
+    width: 100px;
+    height: 100px;
+  }
+  .field {
+    padding: 9px;
+  }
+  .btn {
+    padding: 10px;
+  }
+  .socials a {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+/* Accessibility: reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .circle .progress {
+    transition: none !important;
+  }
+}
+
+  </style>
+</body>
+</html>
